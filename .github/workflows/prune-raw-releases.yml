@@ -6,8 +6,9 @@ name: Prune old raw Releases
 # than RAW_RETENTION_MONTHS. The committed data/*.csv are unaffected and remain the
 # permanent (if lossy) record.
 #
-# Retention is a repo variable (vars.RAW_RETENTION_MONTHS); defaults to 12.
-# Manual runs default to a dry run — flip the input to actually delete.
+# Retention (RETENTION_MONTHS below) is committed in this file so it changes
+# through review and stays in history. Manual runs default to a dry run — flip the
+# input to actually delete.
 
 on:
   schedule:
@@ -32,7 +33,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
-      RETENTION_MONTHS: ${{ vars.RAW_RETENTION_MONTHS || '12' }}
+      # Reprocessing horizon: delete raw-* Releases older than this many months.
+      # Committed here (not a repo variable) so changes go through review + history.
+      RETENTION_MONTHS: "12"
       # schedule -> real delete; manual -> honor the dry_run input (default true).
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
     steps:

@@ -48,10 +48,11 @@ good. `.gitignore` also ignores `raw-data/` and archives locally.
 
 Raw Release assets are the **reprocessing horizon**: how far back a *new* metric
 can be re-derived. `.github/workflows/prune-raw-releases.yml` runs weekly and
-deletes `raw-YYYY-MM` Releases older than `RAW_RETENTION_MONTHS` (repo variable,
-default **12**). Committed `data/*.csv` are never touched — they remain the
-permanent, if lossy, record. Lower the variable to keep less; run the workflow
-manually (`workflow_dispatch`) for a dry-run preview first.
+deletes `raw-YYYY-MM` Releases older than `RETENTION_MONTHS` — a constant
+committed in that workflow (default **12**), so changing it goes through review
+and history. Committed `data/*.csv` are never touched — they remain the permanent,
+if lossy, record. Run the workflow manually (`workflow_dispatch`) for a dry-run
+preview first.
 
 ## `scripts/`
 
