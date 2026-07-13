@@ -50,8 +50,9 @@ Raw Release assets are the **reprocessing horizon**: how far back a *new* metric
 can be re-derived. `.github/workflows/prune-raw-releases.yml` runs weekly and
 deletes `raw-YYYY-MM` Releases older than `RETENTION_MONTHS` — a constant
 committed in that workflow (default **12**), so changing it goes through review
-and history. Committed `data/*.csv` are never touched — they remain the permanent,
-if lossy, record. Run the workflow manually (`workflow_dispatch`) for a dry-run
+and history. A manual run can override it for a one-off via the `retention_months`
+input. Committed `data/*.csv` are never touched — they remain the permanent, if
+lossy, record. Run the workflow manually (`workflow_dispatch`) for a dry-run
 preview first.
 
 ## `scripts/`

@@ -7,8 +7,9 @@ name: Prune old raw Releases
 # permanent (if lossy) record.
 #
 # Retention (RETENTION_MONTHS below) is committed in this file so it changes
-# through review and stays in history. Manual runs default to a dry run — flip the
-# input to actually delete.
+# through review and stays in history; a manual run can override it for a one-off
+# via the retention_months input. Manual runs default to a dry run — flip the
+# dry_run input to actually delete.
 
 on:
   schedule:
@@ -19,6 +20,10 @@ on:
         description: "List what would be deleted without deleting"
         type: boolean
         default: true
+      retention_months:
+        description: "Override retention (months). Blank = committed default (12)."
+        type: string
+        default: ""
 
 permissions:
   contents: write            # deleting Releases + tags requires contents:write
@@ -34,8 +39,10 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       # Reprocessing horizon: delete raw-* Releases older than this many months.
-      # Committed here (not a repo variable) so changes go through review + history.
-      RETENTION_MONTHS: "12"
+      # The committed default (the '12' fallback below) is the single source of
+      # truth — kept in-file so changes go through review + history. A manual run
+      # may override it via the retention_months input; scheduled runs use 12.
+      RETENTION_MONTHS: ${{ inputs.retention_months || '12' }}
       # schedule -> real delete; manual -> honor the dry_run input (default true).
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
     steps:
