@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - 'docs/**'
+  # Allow manual deploys from the Actions tab (e.g. the first deploy after
+  # enabling Pages, or to republish without a docs/ change).
+  workflow_dispatch:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
