@@ -44,6 +44,15 @@ Release assets preserve everything the old git history did, without the bloat.
 tracked, or if any tracked file exceeds 1 MiB. Keeps raw/binaries out of git for
 good. `.gitignore` also ignores `raw-data/` and archives locally.
 
+## Raw retention
+
+Raw Release assets are the **reprocessing horizon**: how far back a *new* metric
+can be re-derived. `.github/workflows/prune-raw-releases.yml` runs weekly and
+deletes `raw-YYYY-MM` Releases older than `RAW_RETENTION_MONTHS` (repo variable,
+default **12**). Committed `data/*.csv` are never touched — they remain the
+permanent, if lossy, record. Lower the variable to keep less; run the workflow
+manually (`workflow_dispatch`) for a dry-run preview first.
+
 ## `scripts/`
 
 - `convert_metrics.py` — raw → processed CSV (run by the producer).
