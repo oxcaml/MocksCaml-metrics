@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OxCaml Metrics Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>OxCaml Metrics Dashboard</h1>
+            <p class="subtitle">Commit: {{COMMIT_HASH}}</p>
+            <div id="status" class="status"></div>
+        </header>
+
+        <main>
+            <div class="tabs">
+                <button class="tab-button active" data-tab="overview">Artifact Sizes</button>
+                <button class="tab-button" data-tab="details">Counters</button>
+                <button class="tab-button" data-tab="allocations">Allocations</button>
+                <button class="tab-button" data-tab="topheap">Top Heap</button>
+                <button class="tab-button" data-tab="absolutetopheap">Absolute Top Heap</button>
+                <button class="tab-button" data-tab="timings">Timings</button>
+                <button class="tab-button" data-tab="ratio">Derived Metrics</button>
+            </div>
+
+            <div id="overview" class="tab-content active">
+                <section class="chart-section">
+                    <h2>File Sizes by Extension (Raw Data)</h2>
+                    <div class="chart-container">
+                        <canvas id="stackedBarChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>File Size Trends (Normalized)</h2>
+                    <div class="chart-container">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Total size changes (over previous pull request)</h2>
+                    <div class="table-container">
+                        <table id="dataTable">
+                            <thead>
+                                <tr>
+                                    <th>PR #</th>
+                                    <th>Change (%)</th>
+                                    <th>Note</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="details" class="tab-content">
+                <section class="chart-section">
+                    <h2>Counter Values (Raw Data)</h2>
+                    <div class="chart-container">
+                        <canvas id="counterStackedBarChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Counter Trends (Normalized)</h2>
+                    <div class="chart-container">
+                        <canvas id="counterLineChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Total counter changes (over previous pull request)</h2>
+                    <div class="table-container">
+                        <table id="counterDataTable">
+                            <thead>
+                                <tr>
+                                    <th>PR #</th>
+                                    <th>Change (%)</th>
+                                    <th>Note</th>
+                                </tr>
+                            </thead>
+                            <tbody id="counterDataTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="allocations" class="tab-content">
+                <section class="chart-section">
+                    <h2>Allocation by Phase (Raw Data)</h2>
+                    <div class="chart-container">
+                        <canvas id="allocationStackedBarChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Allocation Trends (Normalized)</h2>
+                    <div class="chart-container">
+                        <canvas id="allocationLineChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Total allocation changes (over previous pull request)</h2>
+                    <div class="table-container">
+                        <table id="allocationDataTable">
+                            <thead>
+                                <tr>
+                                    <th>PR #</th>
+                                    <th>Change (%)</th>
+                                    <th>Note</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allocationDataTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="topheap" class="tab-content">
+                <section class="chart-section">
+                    <h2>Top Heap by Phase (Raw Data)</h2>
+                    <div class="chart-container">
+                        <canvas id="topHeapStackedBarChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Top Heap Trends (Normalized)</h2>
+                    <div class="chart-container">
+                        <canvas id="topHeapLineChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Total top heap changes (over previous pull request)</h2>
+                    <div class="table-container">
+                        <table id="topHeapDataTable">
+                            <thead>
+                                <tr>
+                                    <th>PR #</th>
+                                    <th>Change (%)</th>
+                                    <th>Note</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topHeapDataTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="absolutetopheap" class="tab-content">
+                <section class="chart-section">
+                    <h2>Absolute Top Heap by Phase (Raw Data)</h2>
+                    <div class="chart-container">
+                        <canvas id="absoluteTopHeapStackedBarChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Absolute Top Heap Trends (Normalized)</h2>
+                    <div class="chart-container">
+                        <canvas id="absoluteTopHeapLineChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Total absolute top heap changes (over previous pull request)</h2>
+                    <div class="table-container">
+                        <table id="absoluteTopHeapDataTable">
+                            <thead>
+                                <tr>
+                                    <th>PR #</th>
+                                    <th>Change (%)</th>
+                                    <th>Note</th>
+                                </tr>
+                            </thead>
+                            <tbody id="absoluteTopHeapDataTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="timings" class="tab-content">
+                <section class="chart-section">
+                    <h2>Execution Time by Phase (Raw Data)</h2>
+                    <div class="chart-container">
+                        <canvas id="timingStackedBarChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Timing Trends (Normalized)</h2>
+                    <div class="chart-container">
+                        <canvas id="timingLineChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-section">
+                    <h2>Total timing changes (over previous pull request)</h2>
+                    <div class="table-container">
+                        <table id="timingDataTable">
+                            <thead>
+                                <tr>
+                                    <th>PR #</th>
+                                    <th>Change (%)</th>
+                                    <th>Note</th>
+                                </tr>
+                            </thead>
+                            <tbody id="timingDataTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="ratio" class="tab-content">
+                <section class="chart-section">
+                    <h2>Time per Instruction Ratio</h2>
+                    <div class="chart-container">
+                        <canvas id="ratioChart"></canvas>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/tabs.js"></script>
+    <script src="js/data-loader.js"></script>
+    <script src="js/notes-loader.js"></script>
+    <script src="js/constants.js"></script>
+    <script src="js/base-data-processor.js"></script>
+    <script src="js/base-chart-manager.js"></script>
+    <script src="js/base-table-manager.js"></script>
+    <script src="js/artifact-data-processor.js"></script>
+    <script src="js/artifact-charts.js"></script>
+    <script src="js/artifact-table.js"></script>
+    <script src="js/counter-data-processor.js"></script>
+    <script src="js/counter-charts.js"></script>
+    <script src="js/counter-table.js"></script>
+    <script src="js/allocation-data-processor.js"></script>
+    <script src="js/allocation-charts.js"></script>
+    <script src="js/allocation-table.js"></script>
+    <script src="js/top-heap-data-processor.js"></script>
+    <script src="js/top-heap-charts.js"></script>
+    <script src="js/top-heap-table.js"></script>
+    <script src="js/absolute-top-heap-data-processor.js"></script>
+    <script src="js/absolute-top-heap-charts.js"></script>
+    <script src="js/absolute-top-heap-table.js"></script>
+    <script src="js/timing-data-processor.js"></script>
+    <script src="js/timing-charts.js"></script>
+    <script src="js/timing-table.js"></script>
+    <script src="js/ratio-data-processor.js"></script>
+    <script src="js/ratio-charts.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+name: Guard against raw/large files
+
+# Enforces the core invariant of this repo: only small processed CSVs live in
+# git. Raw profiles/artifact-sizes belong in Release assets, never in the tree.
+# Fails the build if anything under raw-data/ is tracked, or if any tracked file
+# is unexpectedly large (a stray tarball, a committed profile dump, etc.).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: No raw-data/ in git
+        run: |
+          if git ls-files -- 'raw-data/*' | grep -q .; then
+            echo "::error::raw-data/ is tracked in git. Raw profiling data must go to"
+            echo "::error::a Release asset (gh release upload), not the git tree."
+            git ls-files -- 'raw-data/*'
+            exit 1
+          fi
+          echo "OK: no raw-data/ tracked."
+
+      - name: No large tracked files
+        env:
+          MAX_BYTES: "1048576"   # 1 MiB — processed CSVs are a few KB
+        run: |
+          big=$(git ls-files -z | xargs -0 -I{} sh -c \
+            'sz=$(wc -c < "{}"); [ "$sz" -gt "$MAX_BYTES" ] && echo "$sz  {}"' || true)
+          if [ -n "$big" ]; then
+            echo "::error::tracked files exceed ${MAX_BYTES} bytes:"
+            echo "$big"
+            echo "::error::Large/binary data belongs in a Release asset, not git."
+            exit 1
+          fi
+          echo "OK: no oversized tracked files."

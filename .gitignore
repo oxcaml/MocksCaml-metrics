@@ -1,0 +1,7 @@
+# Raw profiling data must never be committed — it goes to Release assets.
+# (Enforced in CI by .github/workflows/guard-no-raw.yml.)
+raw-data/
+profiles-*.tar.gz
+artifact-sizes-*.csv
+_profile_csv/
+_metrics_output/
